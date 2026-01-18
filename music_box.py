@@ -12,7 +12,7 @@ BLUE = 19
 WHITE = 26
 COLOR_IDX = {"RED": 0, "GREEN": 1, "BLUE": 2, "WHITE": 3}
 COLOR_PINS = [RED, GREEN, BLUE, WHITE]  # RED, GREEN, BLUE, WHITE
-NOTES = ["C", "D", "E", "REST"]
+NOTES = ["C4", "D4", "E4", "REST"]
 COLOR_HEX = ["#FF5733", "#33FF57", "#3357FF", "#FFFFFF"]  # Red, Green, Blue, White
 
 # Frequencies for the notes (Scale of C Major approx 4th octave)
@@ -44,9 +44,9 @@ SONG_LIBRARY = {
 
 # Color mapping for the interface buttons
 NOTE_COLORS = {
-    "C": "#FF5733",  # Red
-    "D": "#33FF57",  # Green
-    "E": "#3357FF",  # Blue
+    "C4": "#FF5733",  # Red
+    "D4": "#33FF57",  # Green
+    "E4": "#3357FF",  # Blue
     "REST": "#FFFFFF" # White
 }
 
