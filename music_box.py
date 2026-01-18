@@ -10,6 +10,7 @@ RED = 6
 GREEN = 13
 BLUE = 19
 WHITE = 26
+COLOR_PINS = [RED, GREEN, BLUE, WHITE]  # RED, GREEN, BLUE, WHITE
 
 NOTES = ["C", "D", "E", "REST"]
 
@@ -40,10 +41,12 @@ class MusicReaderApp:
         # --- GPIO Setup ---
         GPIO.setmode(GPIO.BCM)
         GPIO.setup(BUZZER_PIN, GPIO.OUT)
-        GPIO.setup(RED, GPIO.IN)
-        GPIO.setup(GREEN, GPIO.IN)
-        GPIO.setup(BLUE, GPIO.IN)
-        GPIO.setup(WHITE, GPIO.IN)
+        for pin in COLOR_PINS:
+            GPIO.setup(pin, GPIO.IN)
+        # GPIO.setup(RED, GPIO.IN)
+        # GPIO.setup(GREEN, GPIO.IN)
+        # GPIO.setup(BLUE, GPIO.IN)
+        # GPIO.setup(WHITE, GPIO.IN)
         # Initialize PWM with 0 duty cycle (silent)
         self.pwm = GPIO.PWM(BUZZER_PIN, 440) 
         self.pwm.start(0) 
@@ -116,6 +119,10 @@ class MusicReaderApp:
                                      wraplength=550, bg="#e0e0e0", relief="sunken", height=4)
         self.lbl_sequence.pack(fill="x", padx=20, pady=20)
 
+        # Read Sensor Button
+        tk.Button(frame, text="Read Sensor Input", font=("Arial", 12), bg="#2196F3", fg="white",
+                  command=self.read_sensor_input).pack(pady=10)
+
         # Bottom Action Buttons
         action_frame = tk.Frame(frame, pady=20)
         action_frame.pack(fill="x", side="bottom")
@@ -134,6 +141,26 @@ class MusicReaderApp:
         frame.place(x=0, y=0, relwidth=1, relheight=1)
 
     # --- Logic Handling ---
+    def read_sensor_input(self):
+        # Reads the GPIO pins and adds corresponding notes to the sequence
+        exists_color = False
+        color_count = [0,0,0,0]  # RED, GREEN, BLUE, WHITE
+        start = time.time()
+        while time.time() - start < 1:  # Read for 1 second
+            for idx, pin in enumerate(COLOR_PINS):
+                if GPIO.input(pin):
+                    color_count[idx] += 1
+                    exists_color = True
+
+        if not exists_color:
+            messagebox.showinfo("No Input", "No colors detected from the sensor.")
+            return
+    
+        max_count = max(color_count)
+        max_index = color_count.index(max_count)
+        note = NOTES[max_index]
+        self.add_note(note)        
+
     def add_note(self, note):
         try:
             limit = int(self.max_notes.get())
