@@ -2,34 +2,35 @@ import RPi.GPIO as GPIO
 import time
 
 # --- Configuration ---
-BUZZER_PIN = 18  # BCM pin 18 (Physical pin 12)
+RED = 6
+GREEN = 13
+BLUE = 19
+WHITE = 26
+
 GPIO.setmode(GPIO.BCM)
-GPIO.setup(BUZZER_PIN, GPIO.OUT)
+GPIO.setup(RED, GPIO.IN)
+GPIO.setup(GREEN, GPIO.IN)
+GPIO.setup(BLUE, GPIO.IN)
+GPIO.setup(WHITE, GPIO.IN)
 
-# Initialize PWM on the pin at 2048Hz (the resonant frequency)
-buzzer = GPIO.PWM(BUZZER_PIN, 2048)
 
-# Define some frequencies (in Hz)
-tones = {
-    "C": 261,
-    "D": 293,  # Optimal volume for CT12E-05T204-8
-    "E": 329,
-    "F": 349
-}
 
 try:
-    print("Playing multiple pitches... Press Ctrl+C to stop.")
-    
-    # Start PWM with 50% duty cycle (makes the sound)
-    buzzer.start(50) 
-
-    for name, freq in tones.items():
-        print(f"Playing {name} pitch at {freq}Hz")
-        buzzer.ChangeFrequency(freq)
-        time.sleep(1.0) # Play each tone for 1 second
-
-    # Stop the sound
-    buzzer.stop()
+    print("Monitoring GPIO pins for input. Press Ctrl+C to exit.")
+    while True:
+        if GPIO.input(RED):
+            print("Red button pressed!")
+        if GPIO.input(GREEN):
+            print("Green button pressed!")
+        if GPIO.input(BLUE):
+            print("Blue button pressed!")
+        if GPIO.input(WHITE):
+            print("White button pressed!")
+        else:
+            print("No button pressed.")
+        time.sleep(0.1)  # Small delay to avoid busy-waiting
+except KeyboardInterrupt:
+    print("Exiting program.")
 
 finally:
     # Cleanup resets the GPIO pins to a safe state
