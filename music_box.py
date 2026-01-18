@@ -6,6 +6,10 @@ import RPi.GPIO as GPIO  # Import Raspberry Pi GPIO library
 
 # --- Configuration & Constants ---
 BUZZER_PIN = 18
+RED = 6
+GREEN = 13
+BLUE = 19
+WHITE = 26
 
 NOTES = ["C", "D", "E", "REST"]
 
@@ -21,12 +25,10 @@ NOTE_FREQS = {
 
 # Color mapping for the interface buttons
 NOTE_COLORS = {
-    "C": "#FF5733",  # Red-Orange
-    "D": "#33FF57",  # Yellow
-    "E": "#3357FF",  # Light Green
-    # "F": "#33FF57",  # Green
-    # "G": "#3357FF",  # Blue
-    "REST": "#FFFFFF" # Grey
+    "C": "#FF5733",  # Red
+    "D": "#33FF57",  # Green
+    "E": "#3357FF",  # Blue
+    "REST": "#FFFFFF" # White
 }
 
 
@@ -40,6 +42,10 @@ class MusicReaderApp:
         # --- GPIO Setup ---
         GPIO.setmode(GPIO.BCM)
         GPIO.setup(BUZZER_PIN, GPIO.OUT)
+        GPIO.setup(RED, GPIO.IN)
+        GPIO.setup(GREEN, GPIO.IN)
+        GPIO.setup(BLUE, GPIO.IN)
+        GPIO.setup(WHITE, GPIO.IN)
         # Initialize PWM with 0 duty cycle (silent)
         self.pwm = GPIO.PWM(BUZZER_PIN, 440) 
         self.pwm.start(0) 
