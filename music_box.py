@@ -11,15 +11,30 @@ GREEN = 13
 BLUE = 19
 WHITE = 26
 COLOR_PINS = [RED, GREEN, BLUE, WHITE]  # RED, GREEN, BLUE, WHITE
-
 NOTES = ["C", "D", "E", "REST"]
 
 # Frequencies for the notes (Scale of C Major approx 4th octave)
+# NOTE_FREQS = {
+#     "C": 261,
+#     "D": 294,
+#     "E": 329,
+#     "REST": 0
+# }
+
 NOTE_FREQS = {
-    "C": 261,
-    "D": 294,
-    "E": 329,
+    "G3": 196, "G#3": 208, "A3": 220, "A#3": 233, "B3": 247,
+    "C4": 262, "C#4": 277, "D4": 294, "D#4": 311, "E4": 330,
+    "F4": 349, "F#4": 370, "G4": 392, "G#4": 415, "A4": 440,
+    "A#4": 466, "B4": 494, "C5": 523, "C#5": 554, "D5": 587,
+    "D#5": 622, "E5": 659, "F5": 698, "F#5": 740, "G5": 784,
     "REST": 0
+}
+
+SONG_LIBRARY = {
+    0: ["C4", "C4", "G4", "G4", "A4", "A4", "G4", "REST"], # Twinkle Twinkle (Red)
+    1: ["E4", "D4", "C4", "D4", "E4", "E4", "E4", "REST"], # Mary Had a Little Lamb (Green)
+    2: ["G4", "G4", "G4", "C4", "G4", "F4", "E4", "D4", "C5"], # Star Wars Opening (Blue)
+    3: ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"]     # Scale (White)
 }
 
 # Color mapping for the interface buttons
@@ -29,7 +44,6 @@ NOTE_COLORS = {
     "E": "#3357FF",  # Blue
     "REST": "#FFFFFF" # White
 }
-
 
 
 class MusicReaderApp:
@@ -64,6 +78,7 @@ class MusicReaderApp:
         
         self.create_home_screen()
         self.create_input_screen()
+        self.create_play_screen()
         self.show_frame("Home")
 
         # Handle clean exit when closing the window
@@ -74,12 +89,26 @@ class MusicReaderApp:
         self.frames["Home"] = frame
 
         tk.Label(frame, text="Colour Sheet Music Reader", font=("Arial", 24, "bold"), bg="#f0f0f0").pack(pady=50)
-        tk.Label(frame, text="GPIO 18 Buzzer Edition", font=("Arial", 12), bg="#f0f0f0").pack(pady=10)
 
-        tk.Button(frame, text="Start", font=("Arial", 14), width=15, bg="#4CAF50", fg="black",
+        tk.Button(frame, text="Compose", font=("Arial", 14), width=15, bg="#4CAF50", fg="black",
                   command=lambda: self.show_frame("Input")).pack(pady=20)
+        tk.Button(frame, text="Jukebox", font=("Arial", 14), width=15, bg="#2196F3", fg="black",
+                  command=lambda: self.show_frame("Play")).pack(pady=20)
         tk.Button(frame, text="Exit", font=("Arial", 14), width=15, bg="#f44336", fg="white",
                   command=self.on_closing).pack(pady=10)
+
+    def create_play_screen(self):
+        frame = tk.Frame(self.container)
+        self.frames["Play"] = frame
+
+        tk.Label(frame, text="Jukebox - Select a Song", font=("Arial", 18, "bold")).pack(pady=20)
+
+        for idx, (song_id, notes) in enumerate(SONG_LIBRARY.items()):
+            song_name = f"Song {idx + 1}"
+            tk.Button(frame, text=song_name, font=("Arial", 14), width=20,
+                      command=lambda n=notes: self.load_and_play_song(n)).pack(pady=10)
+
+        tk.Button(frame, text="< Back", command=lambda: self.show_frame("Home")).pack(pady=20)
 
     def create_input_screen(self):
         frame = tk.Frame(self.container)
