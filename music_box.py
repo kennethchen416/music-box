@@ -10,8 +10,10 @@ RED = 6
 GREEN = 13
 BLUE = 19
 WHITE = 26
+COLOR_IDX = {"RED": 0, "GREEN": 1, "BLUE": 2, "WHITE": 3}
 COLOR_PINS = [RED, GREEN, BLUE, WHITE]  # RED, GREEN, BLUE, WHITE
 NOTES = ["C", "D", "E", "REST"]
+COLOR_HEX = ["#FF5733", "#33FF57", "#3357FF", "#FFFFFF"]  # Red, Green, Blue, White
 
 # Frequencies for the notes (Scale of C Major approx 4th octave)
 # NOTE_FREQS = {
@@ -29,6 +31,9 @@ NOTE_FREQS = {
     "D#5": 622, "E5": 659, "F5": 698, "F#5": 740, "G5": 784,
     "REST": 0
 }
+
+SONG_NAMES = ["Twinkle Twinkle", "Mary Had a Little Lamb", "Star Wars Opening", "Scale"]
+SONG_TEMPO = [150, 150, 150, 150]  # BPM for each song
 
 SONG_LIBRARY = {
     0: ["C4", "C4", "G4", "G4", "A4", "A4", "G4", "REST"], # Twinkle Twinkle (Red)
@@ -104,8 +109,8 @@ class MusicReaderApp:
         tk.Label(frame, text="Jukebox - Select a Song", font=("Arial", 18, "bold")).pack(pady=20)
 
         for idx, (song_id, notes) in enumerate(SONG_LIBRARY.items()):
-            song_name = f"Song {idx + 1}"
-            tk.Button(frame, text=song_name, font=("Arial", 14), width=20,
+            song_name = f"{idx + 1}: {SONG_NAMES[song_id]}"
+            tk.Button(frame, text=song_name, font=("Arial", 14), width=20, bg=COLOR_HEX[idx],
                       command=lambda n=notes: self.load_and_play_song(n)).pack(pady=10)
 
         tk.Button(frame, text="< Back", command=lambda: self.show_frame("Home")).pack(pady=20)
@@ -210,7 +215,6 @@ class MusicReaderApp:
     def clear_sequence(self):
         self.sequence = []
         self.update_display()
-
 
     def update_display(self):
         self.lbl_sequence.config(text=f"Sequence: {self.sequence}")
