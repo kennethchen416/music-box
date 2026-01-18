@@ -29,6 +29,8 @@ NOTE_COLORS = {
     "REST": "#FFFFFF" # Grey
 }
 
+
+
 class MusicReaderApp:
     def __init__(self, root):
         self.root = root
@@ -115,7 +117,8 @@ class MusicReaderApp:
         action_frame.pack(fill="x", side="bottom")
 
         tk.Button(action_frame, text="< Back", command=self.reset_and_home).pack(side="left", padx=20)
-        tk.Button(action_frame, text="Clear", command=self.clear_sequence).pack(side="left", padx=20)
+        tk.Button(action_frame, text="Clear All", command=self.clear_sequence).pack(side="left", padx=20)
+        tk.Button(action_frame, text="Delete Last", command=self.delete_last_note).pack(side="left", padx=20)
         
         self.btn_play = tk.Button(action_frame, text="PLAY ♫", bg="#4CAF50", fg="white", 
                                   font=("Arial", 14, "bold"), command=self.start_playback_thread)
@@ -138,9 +141,16 @@ class MusicReaderApp:
         else:
             messagebox.showwarning("Limit Reached", f"Maximum of {limit} notes allowed.")
 
+    def delete_last_note(self):
+        """Removes the last note added to the sequence."""
+        if self.sequence:
+            self.sequence.pop() # Removes the last item
+            self.update_display()
+
     def clear_sequence(self):
         self.sequence = []
         self.update_display()
+
 
     def update_display(self):
         self.lbl_sequence.config(text=f"Sequence: {self.sequence}")
