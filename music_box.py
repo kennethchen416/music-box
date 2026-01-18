@@ -243,50 +243,6 @@ class MusicReaderApp:
         playback_thread.daemon = True 
         playback_thread.start()
 
-    # def play_music_logic(self, sequence):
-    #     self.is_playing = True
-    #     self.btn_play.config(state="disabled", text="Playing...")
-
-    #     try:
-    #         self.btn_play.config(state="disabled", text="Playing...")
-    #     except:
-    #         pass
-
-    #     try:
-    #         bpm_val = self.bpm.get() if sequence == self.sequence else SONG_TEMPO[SONG_LIBRARY.keys().index(next(key for key, val in SONG_LIBRARY.items() if val == sequence))]
-    #         if bpm_val <= 0: raise ValueError
-            
-    #         beat_duration = 60.0 / bpm_val
-    #         # Play sounds slightly shorter than the full beat so distinct notes don't bleed together
-    #         note_duration = beat_duration * 0.9 
-    #         gap_duration = beat_duration * 0.1
-
-    #         for note in sequence: # DOUBLECHECK
-    #             freq = NOTE_FREQS.get(note, 0)
-
-    #             if note == "REST" or freq == 0:
-    #                 self.pwm.ChangeDutyCycle(0) # Silence
-    #                 time.sleep(beat_duration)
-    #             else:
-    #                 self.pwm.ChangeFrequency(freq)
-    #                 self.pwm.ChangeDutyCycle(50) # Turn on sound (50% duty is standard square wave)
-    #                 time.sleep(note_duration)
-                    
-    #                 # Brief silence between notes to separate them clearly
-    #                 self.pwm.ChangeDutyCycle(0)
-    #                 time.sleep(gap_duration)
-
-    #         # Ensure silence at end
-    #         self.pwm.ChangeDutyCycle(0)
-
-    #     except ValueError:
-    #         messagebox.showerror("Error", "Invalid BPM.")
-    #     except Exception as e:
-    #         print(f"Playback Error: {e}")
-    #     finally:
-    #         self.is_playing = False
-    #         self.root.after(0, lambda: self.btn_play.config(state="normal", text="PLAY ♫"))
-
     def play_music_logic(self, sequence):
         self.is_playing = True
         
