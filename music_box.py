@@ -111,7 +111,7 @@ class MusicReaderApp:
         for idx, (song_id, notes) in enumerate(SONG_LIBRARY.items()):
             song_name = f"{idx + 1}: {SONG_NAMES[song_id]}"
             tk.Button(frame, text=song_name, font=("Arial", 14), width=20, bg=COLOR_HEX[idx],
-                      command=lambda n=notes: self.load_and_play_song(n)).pack(pady=10)
+                      command=lambda n=notes: self.start_playback_thread(n)).pack(pady=10)
 
         tk.Button(frame, text="< Back", command=lambda: self.show_frame("Home")).pack(pady=20)
 
@@ -230,55 +230,111 @@ class MusicReaderApp:
         self.root.destroy()
 
     # --- Playback Logic ---
-    def start_playback_thread(self):
-        if not self.sequence:
+    def start_playback_thread(self, sequence=None):
+        seq = sequence if sequence is not None else self.sequence
+
+        if not seq:
             messagebox.showinfo("Empty", "Please add notes before playing.")
             return
         if self.is_playing:
             return
 
-        playback_thread = threading.Thread(target=self.play_music_logic)
+        playback_thread = threading.Thread(target=self.play_music_logic, args=(seq,))
         playback_thread.daemon = True 
         playback_thread.start()
 
-    def play_music_logic(self):
+    # def play_music_logic(self, sequence):
+    #     self.is_playing = True
+    #     self.btn_play.config(state="disabled", text="Playing...")
+
+    #     try:
+    #         self.btn_play.config(state="disabled", text="Playing...")
+    #     except:
+    #         pass
+
+    #     try:
+    #         bpm_val = self.bpm.get() if sequence == self.sequence else SONG_TEMPO[SONG_LIBRARY.keys().index(next(key for key, val in SONG_LIBRARY.items() if val == sequence))]
+    #         if bpm_val <= 0: raise ValueError
+            
+    #         beat_duration = 60.0 / bpm_val
+    #         # Play sounds slightly shorter than the full beat so distinct notes don't bleed together
+    #         note_duration = beat_duration * 0.9 
+    #         gap_duration = beat_duration * 0.1
+
+    #         for note in sequence: # DOUBLECHECK
+    #             freq = NOTE_FREQS.get(note, 0)
+
+    #             if note == "REST" or freq == 0:
+    #                 self.pwm.ChangeDutyCycle(0) # Silence
+    #                 time.sleep(beat_duration)
+    #             else:
+    #                 self.pwm.ChangeFrequency(freq)
+    #                 self.pwm.ChangeDutyCycle(50) # Turn on sound (50% duty is standard square wave)
+    #                 time.sleep(note_duration)
+                    
+    #                 # Brief silence between notes to separate them clearly
+    #                 self.pwm.ChangeDutyCycle(0)
+    #                 time.sleep(gap_duration)
+
+    #         # Ensure silence at end
+    #         self.pwm.ChangeDutyCycle(0)
+
+    #     except ValueError:
+    #         messagebox.showerror("Error", "Invalid BPM.")
+    #     except Exception as e:
+    #         print(f"Playback Error: {e}")
+    #     finally:
+    #         self.is_playing = False
+    #         self.root.after(0, lambda: self.btn_play.config(state="normal", text="PLAY ♫"))
+
+    def play_music_logic(self, sequence):
         self.is_playing = True
-        self.btn_play.config(state="disabled", text="Playing...")
+        
+        # 1. Safely handle the 'Playing' status on the Compose button
+        try:
+            self.btn_play.config(state="disabled", text="Playing...")
+        except (AttributeError, tk.TclError):
+            pass # Ignore if we are in Jukebox mode and btn_play doesn't exist
 
         try:
-            bpm_val = self.bpm.get()
+            # 2. Determine BPM
+            if sequence == self.sequence:
+                # Use the manual input from the Compose screen
+                bpm_val = self.bpm.get()
+            else:
+                # It's a Jukebox song. Find the ID by matching the sequence.
+                song_id = next((k for k, v in SONG_LIBRARY.items() if v == sequence), 0)
+                bpm_val = SONG_TEMPO[song_id]
+            
             if bpm_val <= 0: raise ValueError
             
+            # 3. Calculate Timings
             beat_duration = 60.0 / bpm_val
-            # Play sounds slightly shorter than the full beat so distinct notes don't bleed together
             note_duration = beat_duration * 0.9 
             gap_duration = beat_duration * 0.1
 
-            for note in self.sequence:
+            # 4. Play the Loop
+            for note in sequence:
                 freq = NOTE_FREQS.get(note, 0)
-
                 if note == "REST" or freq == 0:
-                    self.pwm.ChangeDutyCycle(0) # Silence
+                    self.pwm.ChangeDutyCycle(0)
                     time.sleep(beat_duration)
                 else:
                     self.pwm.ChangeFrequency(freq)
-                    self.pwm.ChangeDutyCycle(50) # Turn on sound (50% duty is standard square wave)
+                    self.pwm.ChangeDutyCycle(50)
                     time.sleep(note_duration)
-                    
-                    # Brief silence between notes to separate them clearly
                     self.pwm.ChangeDutyCycle(0)
                     time.sleep(gap_duration)
 
-            # Ensure silence at end
-            self.pwm.ChangeDutyCycle(0)
-
-        except ValueError:
-            messagebox.showerror("Error", "Invalid BPM.")
         except Exception as e:
             print(f"Playback Error: {e}")
         finally:
             self.is_playing = False
-            self.root.after(0, lambda: self.btn_play.config(state="normal", text="PLAY ♫"))
+            self.pwm.ChangeDutyCycle(0)
+            try:
+                self.root.after(0, lambda: self.btn_play.config(state="normal", text="PLAY ♫"))
+            except:
+                pass
 
 # --- Main Entry Point ---
 if __name__ == "__main__":
