@@ -7,6 +7,7 @@ import RPi.GPIO as GPIO
 # --- Configuration & Constants ---
 BUZZER_PIN = 18
 TOP_SERVO = 16
+BOTTOM_SERVO = 20
 
 RED = 6
 GREEN = 13
@@ -19,6 +20,7 @@ COLOR_HEX = ["#FF5733", "#33FF57", "#3357FF", "#FFFFFF"]
 NOTES = ["C4", "D4", "E4", "REST"]
 SONG_NAMES = ["Mozart", "Mary Had a Little Lamb", "Baby Shark", "Scale"]
 SONG_TEMPO = [300, 150, 400, 150]
+BOTTOM_SERVO_POSITIONS = [3, 5, 8.16, 11.5]  # Duty cycles for Red, Green, Blue, White
 
 SONG_LIBRARY = {
     0: ["G4", "REST", "REST", "D4", "G4", "REST", "REST", "D4", "G4", "D4", "G4", "B4", "D5", "REST", "REST", "REST", "C5", "REST", "REST", "A4", "C5", "REST", "REST", "A4", "C5", "A4", "F#4", "A4", "D4"], # Mozart (Red)
@@ -52,9 +54,13 @@ class MusicReaderApp:
         for pin in COLOR_PINS:
             GPIO.setup(pin, GPIO.IN)
         GPIO.setup(TOP_SERVO, GPIO.OUT)
+        GPIO.setup(BOTTOM_SERVO, GPIO.OUT)
         
         self.top_servo = GPIO.PWM(TOP_SERVO, 50)  # 50Hz for servo
         self.top_servo.start(12.5)  # Neutral position
+
+        self.bottom_servo = GPIO.PWM(BOTTOM_SERVO, 50) 
+        self.bottom_servo.start(0)
 
         self.pwm = GPIO.PWM(BUZZER_PIN, 440) 
         self.pwm.start(0) 
@@ -163,8 +169,8 @@ class MusicReaderApp:
         start = time.time()
         has_input = False
         
-        # Scan for 1 second
-        while time.time() - start < 1.0:
+        # Scan for 2 second
+        while time.time() - start < 2.0:
             for idx, pin in enumerate(COLOR_PINS):
                 if GPIO.input(pin):
                     color_count[idx] += 1
@@ -179,6 +185,9 @@ class MusicReaderApp:
 
             return None
         
+        self.bottom_servo.ChangeDutyCycle(BOTTOM_SERVO_POSITIONS[color_count.index(max(color_count))])
+        time.sleep(1)  # Allow time to indicate detected color
+
         self.top_servo.ChangeDutyCycle(2.5)  # Move servo back to neutral
         time.sleep(0.5)  # Allow time to move
 

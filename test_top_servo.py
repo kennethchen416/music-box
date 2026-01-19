@@ -11,12 +11,12 @@ p.start(7.5) # Initialization
 
 try:
     while True:
-        p.ChangeDutyCycle(7.5)  # Neutral position
-        time.sleep(1)
-        p.ChangeDutyCycle(2.5)  # 0 degree
+        p.ChangeDutyCycle(7.5)  # Neutral positio√n
         time.sleep(2)
+        # p.ChangeDutyCycle(2.5)  # 0 degree
+        # time.sleep(2)
         p.ChangeDutyCycle(12.5) # 180 degree
-        time.sleep(1)
+        time.sleep(2)
 except KeyboardInterrupt:
     p.stop()
     GPIO.cleanup()
