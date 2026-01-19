@@ -66,8 +66,8 @@ class MusicReaderApp:
             GPIO.setup(pin, GPIO.IN)
 
         GPIO.setup(TOP_SERVO, GPIO.OUT)
-        self.servo = GPIO.PWM(TOP_SERVO, 50)  # 50Hz frequency for servo
-        self.servo.start(7.5)  # Neutral position
+        self.top_servo = GPIO.PWM(TOP_SERVO, 50)  # 50Hz frequency for servo
+        self.top_servo.start(12.5)  # 0 degree position
 
         # Initialize PWM with 0 duty cycle (silent)
         self.pwm = GPIO.PWM(BUZZER_PIN, 440) 
