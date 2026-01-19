@@ -6,6 +6,8 @@ import RPi.GPIO as GPIO  # Import Raspberry Pi GPIO library
 
 # --- Configuration & Constants ---
 BUZZER_PIN = 18
+TOP_SERVO = 16
+
 RED = 6
 GREEN = 13
 BLUE = 19
@@ -36,7 +38,7 @@ SONG_NAMES = ["Mozart", "Mary Had a Little Lamb", "Baby Shark", "Scale"]
 SONG_TEMPO = [275, 150, 400, 150]  # BPM for each song
 
 SONG_LIBRARY = {
-    0: ["G4", "REST", "REST", "D4", "G4", "REST", "REST", "D4", "G4", "D4", "G4", "B4", "D5", "REST", "REST", "REST", "C5", "REST", "REST", "A4", "C5", "REST", "REST", "A4", "C4", "A4", "F#4", "A4", "D4"], # Mozart (Red)
+    0: ["G4", "REST", "REST", "D4", "G4", "REST", "REST", "D4", "G4", "D4", "G4", "B4", "D5", "REST", "REST", "REST", "C5", "REST", "REST", "A4", "C5", "REST", "REST", "A4", "C5", "A4", "F#4", "A4", "D4"], # Mozart (Red)
     1: ["E4", "D4", "C4", "D4", "E4", "E4", "E4", "REST"], # Mary Had a Little Lamb (Green)
     2: ["D4", "REST", "REST", "REST", "E4", "REST", "REST", "REST", "G4", "REST", "G4", "REST", "G4", "REST", "G4", "G4", "REST", "G4", "G4", "REST", "D4", "REST", "E4", "REST", "G4", "REST", "G4", "REST", "G4", "REST", "G4", "G4", "REST", "G4", "G4", "REST", "D4", "REST", "E4", "REST", "G4", "REST", "G4", "REST", "G4", "REST", "G4", "G4", "REST", "G4", "G4", "REST", "G4", "REST", "G4", "REST", "F#4"], # Baby Shark (Blue)
     3: ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"]     # Scale (White)
@@ -62,10 +64,11 @@ class MusicReaderApp:
         GPIO.setup(BUZZER_PIN, GPIO.OUT)
         for pin in COLOR_PINS:
             GPIO.setup(pin, GPIO.IN)
-        # GPIO.setup(RED, GPIO.IN)
-        # GPIO.setup(GREEN, GPIO.IN)
-        # GPIO.setup(BLUE, GPIO.IN)
-        # GPIO.setup(WHITE, GPIO.IN)
+
+        GPIO.setup(TOP_SERVO, GPIO.OUT)
+        self.servo = GPIO.PWM(TOP_SERVO, 50)  # 50Hz frequency for servo
+        self.servo.start(7.5)  # Neutral position
+
         # Initialize PWM with 0 duty cycle (silent)
         self.pwm = GPIO.PWM(BUZZER_PIN, 440) 
         self.pwm.start(0) 
