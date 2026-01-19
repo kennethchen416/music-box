@@ -13,10 +13,10 @@ try:
     while True:
         p.ChangeDutyCycle(7.5)  # Neutral position
         time.sleep(1)
-        p.ChangeDutyCycle(12.5) # 180 degree
-        time.sleep(1)
         p.ChangeDutyCycle(2.5)  # 0 degree
         time.sleep(2)
+        p.ChangeDutyCycle(12.5) # 180 degree
+        time.sleep(1)
 except KeyboardInterrupt:
     p.stop()
     GPIO.cleanup()
